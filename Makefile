@@ -1,5 +1,5 @@
 # Runs the tools inside the IIC-OSIC-TOOLS container.
-# The project folder is mounted at /foss/designs/eeg-snn inside it.
+# The project folder is mounted at /foss/designs/neural-spike-detector inside it.
 #
 #   make up      start the container (once per boot)
 #   make sim     simulate the LIF neuron, writes sim/lif_neuron.vcd
@@ -18,7 +18,7 @@ SHELL     := /bin/bash
 
 IMAGE     := hpretl/iic-osic-tools:latest
 NAME      := osic
-WORKDIR   := /foss/designs/eeg-snn
+WORKDIR   := /foss/designs/neural-spike-detector
 RUN       := docker exec -w $(WORKDIR) $(NAME) bash -lc
 
 # Modules with cocotb tests (rtl/<name>.v + tests/test_<name>.py)

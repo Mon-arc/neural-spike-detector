@@ -22,8 +22,8 @@ WORKDIR   := /foss/designs/neural-spike-detector
 RUN       := docker exec -w $(WORKDIR) $(NAME) bash -lc
 
 # Modules with cocotb tests (rtl/<name>.v + tests/test_<name>.py)
-DUTS      := lif_neuron moving_avg2 biquad bandpass
-SIMPLE    := $(filter-out biquad bandpass,$(DUTS))   # these two have their own rules below
+DUTS      := lif_neuron moving_avg2 biquad bandpass noise_est
+SIMPLE    := $(filter-out biquad bandpass noise_est,$(DUTS))   # these two have their own rules below
 
 .PHONY: up down shell sim test synth lint wave bandpass fixed noise clean demo-bandpass wave-bandpass
 .PHONY: $(addprefix test-,$(DUTS)) $(addprefix synth-,$(DUTS))
@@ -71,6 +71,15 @@ test-bandpass:
 	  echo "--- bandpass, $$w-bit state ---"; \
 	  $(RUN) "make -s -C tests DUT=bandpass STATE_BITS=$$w" 2>&1 | grep -v "^\[INFO\]" || exit 1; \
 	done
+
+# The noise estimator, with F = 0 (plain counts, easy-to-read examples) and 8 (the design),
+# and a short (2^4) and the real (2^14) warm-up.
+test-noise_est:
+	@rm -rf tests/sim_build/noise_est_*
+	@for f in 0 8; do for w in 4 14; do \
+	  echo "--- noise_est F=$$f, WARMUP_BITS=$$w ---"; \
+	  $(RUN) "make -s -C tests DUT=noise_est F=$$f WARMUP_BITS=$$w" 2>&1 | grep -v "^\[INFO\]" || exit 1; \
+	done; done
 
 # Synthesize one module and print its cell count, e.g. make synth-moving_avg2 (plain `make synth` = lif_neuron)
 synth: synth-lif_neuron

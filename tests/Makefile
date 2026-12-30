@@ -62,4 +62,17 @@ COCOTB_RESULTS_FILE = $(SIM_BUILD)/results.xml
 export BANDPASS_STATE_BITS := $(STATE_BITS)
 endif
 
+# noise_est: F = fraction bits in est, WARMUP_BITS = log2(warm-up samples).
+# Usage: make DUT=noise_est F=0 WARMUP_BITS=4
+ifeq ($(DUT),noise_est)
+WIDTH       ?= 16
+F           ?= 8
+WARMUP_BITS ?= 14
+COMPILE_ARGS += -Pnoise_est.WIDTH=$(WIDTH) -Pnoise_est.F=$(F) -Pnoise_est.WARMUP_BITS=$(WARMUP_BITS)
+SIM_BUILD           = sim_build/noise_est_f$(F)_w$(WARMUP_BITS)
+COCOTB_RESULTS_FILE = $(SIM_BUILD)/results.xml
+export NOISE_F           := $(F)
+export NOISE_WARMUP_BITS := $(WARMUP_BITS)
+endif
+
 include $(shell cocotb-config --makefiles)/Makefile.sim

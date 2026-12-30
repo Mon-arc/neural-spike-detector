@@ -75,4 +75,19 @@ export NOISE_F           := $(F)
 export NOISE_WARMUP_BITS := $(WARMUP_BITS)
 endif
 
+# detector: M = threshold multiplier, REFRACTORY_BITS = log2(dead-time samples).
+# Usage: make DUT=detector M=5 REFRACTORY_BITS=2
+ifeq ($(DUT),detector)
+WIDTH           ?= 16
+F               ?= 8
+M               ?= 6
+REFRACTORY_BITS ?= 5
+COMPILE_ARGS += -Pdetector.WIDTH=$(WIDTH) -Pdetector.F=$(F) -Pdetector.M=$(M) \
+                -Pdetector.REFRACTORY_BITS=$(REFRACTORY_BITS)
+SIM_BUILD           = sim_build/detector_m$(M)_r$(REFRACTORY_BITS)
+COCOTB_RESULTS_FILE = $(SIM_BUILD)/results.xml
+export DET_M               := $(M)
+export DET_REFRACTORY_BITS := $(REFRACTORY_BITS)
+endif
+
 include $(shell cocotb-config --makefiles)/Makefile.sim

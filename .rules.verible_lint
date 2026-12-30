@@ -5,3 +5,8 @@
 # Google style wants CamelCase constants (AccW). This project uses ALL_CAPS_WITH_UNDERSCORES
 # (ACC_W, STATE_BITS), which is just as common in industry. Keep one convention, not both.
 -parameter-name-style
+
+# Wants a SystemVerilog type keyword (logic, int, ...) on every parameter/localparam. This
+# project is plain Verilog-2005 (so Yosys can read it), where `localparam [1:0] IDLE = 2'd1;`
+# is already the correct form and `localparam unsigned [1:0]` breaks Yosys.
+-explicit-parameter-storage-type

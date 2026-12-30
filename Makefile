@@ -25,7 +25,7 @@ RUN       := docker exec -w $(WORKDIR) $(NAME) bash -lc
 DUTS      := lif_neuron moving_avg2 biquad bandpass noise_est
 SIMPLE    := $(filter-out biquad bandpass noise_est,$(DUTS))   # these two have their own rules below
 
-.PHONY: up down shell sim test synth lint wave bandpass fixed noise clean demo-bandpass wave-bandpass
+.PHONY: up down shell sim test synth lint wave bandpass fixed noise clean demo-bandpass wave-bandpass demo-noise
 .PHONY: $(addprefix test-,$(DUTS)) $(addprefix synth-,$(DUTS))
 
 up:
@@ -105,6 +105,13 @@ demo-bandpass:
 	@rm -rf tests/sim_build/bandpass_demo
 	@$(RUN) "make -s -C tests DUT=bandpass COCOTB_TEST_MODULES=demo_bandpass WAVES=1 \
 	  SIM_BUILD=sim_build/bandpass_demo && python3 model/plot_bandpass_rtl.py" 2>&1 | grep -v "^\[INFO\]"
+
+# Run rtl/noise_est.v on the 4 s noise-step recording (checked against the golden model)
+# and plot docs/img/noise_est_rtl.png.
+demo-noise:
+	@rm -rf tests/sim_build/noise_est_demo
+	@$(RUN) "make -s -C tests DUT=noise_est COCOTB_TEST_MODULES=demo_noise_est \
+	  SIM_BUILD=sim_build/noise_est_demo && python3 model/plot_noise_rtl.py" 2>&1 | grep -v "^\[INFO\]"
 
 # Open that waveform with a saved layout (docs/bandpass.gtkw: analog traces of x, mid, y).
 wave-bandpass:

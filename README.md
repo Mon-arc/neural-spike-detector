@@ -9,7 +9,7 @@ have to be sent, roughly 1000× less data.
 
 ```
 samples ─► [bandpass 300–3000 Hz] ─► [noise estimator] ─► [threshold] ─► [refractory FSM] ─► spike events
-               done ✅                 in progress          planned         planned
+               done ✅                 done ✅              planned         planned
 ```
 
 ![RTL bandpass on a simulated recording](docs/img/bandpass_rtl.png)
@@ -19,7 +19,7 @@ samples ─► [bandpass 300–3000 Hz] ─► [noise estimator] ─► [thresho
 | Block | RTL | Result |
 |---|---|---|
 | Bandpass filter (`rtl/bandpass.v`, `rtl/biquad.v`) | ✅ | 4th-order IIR made of two Direct Form I biquads, with Q2.14 coefficients and 24-bit feedback. Matches an ideal floating-point filter within **0.08 µV RMS**. |
-| Noise estimator | 🔧 | Median tracker for σ, which resists being thrown off by spikes. Design exploration is in `model/noise_explore.py`. |
+| Noise estimator (`rtl/noise_est.v`) | ✅ | Median tracker for σ: one register, steps of 1/256 count. Spikes inflate the standard deviation by +141% on a busy channel; the median, by +16%. Warm-up flag mutes the detector for the first 0.55 s. 349 cells, no multipliers. |
 | Threshold + refractory FSM | | Planned |
 | Scoring on labelled recordings, multichannel | | Planned |
 
@@ -27,6 +27,10 @@ samples ─► [bandpass 300–3000 Hz] ─► [noise estimator] ─► [thresho
 feedback creates a *deadband*: after the input goes quiet, the output stays stuck at −18 µV
 instead of returning to 0. Widening the feedback to 24 bits fixes it, and reduces rounding error
 25×, for 12% more logic. A test (`t9_zero_input_settles`) checks this in the RTL.
+
+**Noise estimator on a recording whose noise doubles at 2 s** (`make demo-noise`):
+
+![RTL noise estimator tracking a noise step](docs/img/noise_est_rtl.png)
 
 ## How it's verified
 
@@ -48,6 +52,7 @@ make lint            # Verilator -Wall on all RTL
 make synth-bandpass  # Yosys synthesis + resource count
 make demo-bandpass   # run a simulated recording through the RTL, plot to docs/img/
 make wave-bandpass   # view that run in GTKWave
+make demo-noise      # the noise estimator RTL on a noise-step recording, plotted
 ```
 
 `make test-<module>` and `make synth-<module>` work for any module in `rtl/`.
